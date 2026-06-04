@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Exoplanet Explorer Challenge | NASA Mission Control</title>
+  <meta name="description"
+    content="Discover habitable worlds, master exoplanet statistics, and test your space knowledge in this immersive futuristic space mission dashboard.">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+  <!-- Futuristic Visual Overlays -->
+  <canvas id="space-canvas"></canvas>
+  <div class="dashboard-grid-overlay"></div>
+  <div class="scanline-overlay"></div>
+
+  <!-- Global System Dashboard Controls -->
+  <div class="system-controls">
+    <button id="toggle-music-btn" class="system-btn" aria-label="Toggle ambient soundtrack">
+      <span>🔇</span> MUSIC
+    </button>
+  </div>
+
+  <div id="app-container">
+
+    <!-- LANDING SCREEN -->
+    <section id="landing-screen" class="screen active">
+      <div class="landing-content">
+        <div class="landing-left">
+          <div class="presentation-header">
+            <span class="blinking-dot"></span> PRESENTED FOR YASSC 2026
+          </div>
+          <h1 class="landing-title">EXOPLANET<br>EXPLORER<br>CHALLENGE</h1>
+          <p class="landing-subtitle">Discover distant worlds and test your cosmic knowledge.</p>
+          <p class="landing-desc">
+            Embark on a virtual mission to chart the farthest reaches of our galaxy.
+            Analyze physical data, unlock critical memory hints, and prove your astronomical
+            acumen in our interactive training simulator.
+          </p>
+          <div class="cta-container">
+            <button id="begin-exploration-btn" class="btn-primary">
+              Begin Exploration
+            </button>
+          </div>
+        </div>
+
+        <div class="landing-right">
+          <div class="hero-spacecraft-wrapper">
+            <div class="hero-orbit-ring-1">
+              <div class="satellite"></div>
+            </div>
+            <div class="hero-orbit-ring-2"></div>
+            <div class="spacecraft"></div>
+            <!-- Dynamic generated image will be rendered here -->
+            <img class="hero-planet-img" id="hero-planet" src="assets/hero_exoplanet.png"
+              alt="Glowing exoplanet in deep space">
+          </div>
+        </div>
+      </div>
+
+      <!-- Accessibility / Navigation Legend -->
+      <div class="keyboard-legend">
+        <span><span class="key-cap">ENTER</span> Select/Continue</span>
+        <span><span class="key-cap">M</span> Mute Music</span>
+      </div>
+    </section>
+
+    <!-- LEARNING SCREEN -->
+    <section id="learning-screen" class="screen">
+      <div class="learning-header-container">
+        <button id="learning-back-btn" class="btn-back" aria-label="Go back to landing screen">
+          <span>←</span> BACK
+        </button>
+        <div class="learning-instructions-note">
+          <span>ℹ️</span> NOTE: READ ALL EXOPLANET DESCRIPTIONS BEFORE STARTING WITH THE QUIZ MISSION!
+        </div>
+      </div>
+      <div class="learning-layout">
+
+        <!-- Left Sidebar: Planet Selection Tabs -->
+        <aside class="planet-sidebar">
+          <div class="planet-sidebar-header">EXOPLANET CATALOGUE</div>
+          <div id="planet-tabs-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Loaded dynamically from planets.js -->
+          </div>
+        </aside>
+
+        <!-- Right Side: Interactive Planet Telemetry & Details -->
+        <main class="planet-details-panel">
+          <!-- Visualizer Card (Left sub-panel) -->
+          <div class="planet-visualizer-container" id="tilt-visualizer-card">
+            <div class="planet-rings-decor"></div>
+            <div class="planet-sphere-3d" id="active-planet-sphere"></div>
+
+            <div class="visualizer-hud">
+              <h2 class="visualizer-title" id="active-planet-name">Kepler-452b</h2>
+              <div class="visualizer-tagline" id="active-planet-tagline">Earth's Older Cousin</div>
+            </div>
+          </div>
+
+          <!-- Information Card (Right sub-panel) -->
+          <div class="telemetry-card">
+            <div class="telemetry-header">
+              <div class="telemetry-label">Telemetry Readings</div>
+              <div id="habitability-badge" class="habitability-badge">Highly Habitable</div>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="telemetry-stat-box">
+                <span class="stat-label">Distance from Earth</span>
+                <span class="stat-val" id="active-planet-distance">1,402 Light Years</span>
+              </div>
+              <div class="telemetry-stat-box">
+                <span class="stat-label">Average Temperature</span>
+                <span class="stat-val" id="active-planet-temp">-8°C</span>
+              </div>
+              <div class="telemetry-stat-box">
+                <span class="stat-label">Stellar Host Type</span>
+                <span class="stat-val" id="active-planet-star">G2V Yellow Dwarf</span>
+              </div>
+              <div class="telemetry-stat-box">
+                <span class="stat-label">Atmosphere / Habitability</span>
+                <span class="stat-val" id="active-planet-habitability">High Candidate</span>
+              </div>
+            </div>
+
+            <div class="facts-section">
+              <span class="facts-title">Scientific Intelligence</span>
+              <ul class="facts-list" id="active-planet-facts-list">
+                <!-- Loaded dynamically -->
+              </ul>
+            </div>
+
+            <!-- Hint System Inside Card -->
+            <div class="hint-container">
+              <button class="hint-trigger" id="reveal-hint-btn">
+                <span>💡</span> COSMIC HINT: CLASSIFIED
+              </button>
+              <div class="hint-content-box" id="hint-content-box">
+                <p id="active-planet-hint-text">Clue goes here</p>
+              </div>
+            </div>
+
+            <div class="mission-ready-container">
+              <button id="launch-quiz-btn" class="btn-ready">
+                Launch Quiz Mission 🚀
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <div class="keyboard-legend">
+        <span><span class="key-cap">↑</span> <span class="key-cap">↓</span> Change Planet</span>
+        <span><span class="key-cap">H</span> Read Hint</span>
+      </div>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="screen">
+      <button id="quiz-back-btn" class="btn-back" aria-label="Abort quiz and return to catalogue">
+        <span>←</span> ABORT SIMULATION
+      </button>
+      <div class="quiz-dashboard">
+
+        <!-- Top HUD Panel -->
+        <header class="quiz-hud">
+          <div class="hud-item">
+            <span class="hud-label">Current Node</span>
+            <span class="hud-value" id="quiz-node-num">Q. 01 / 10</span>
+          </div>
+
+          <div class="progress-container">
+            <span class="hud-label">Transmission Strength</span>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+            </div>
+          </div>
+
+          <div class="hud-item" style="text-align: right;">
+            <span class="hud-label">Mission Score</span>
+            <span class="hud-value" id="quiz-score-val">0</span>
+          </div>
+
+          <div class="hud-item" style="text-align: right;">
+            <span class="hud-label">Hints Decoded</span>
+            <span class="hud-value" id="quiz-hints-inventory">0 / 7</span>
+          </div>
+        </header>
+
+        <!-- Question Card panel -->
+        <main class="question-panel">
+          <h2 class="question-text" id="quiz-question-text">
+            Which exoplanet is closest to Earth?
+          </h2>
+        </main>
+
+        <!-- Answers Buttons Grid -->
+        <div class="options-grid" id="quiz-options-container">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quiz Footer Actions -->
+        <footer class="quiz-actions">
+          <div class="quiz-hint-box">
+            <div>
+              <span class="hud-label">Satellite Diagnostic Hint</span>
+              <p class="quiz-hint-text" id="quiz-hint-display">Need assistance? You can request a diagnostic clue.</p>
+            </div>
+            <button id="quiz-request-hint-btn" class="btn-request-hint">
+              Decode Clue (-2 Points)
+            </button>
+          </div>
+        </footer>
+
+      </div>
+
+      <div class="keyboard-legend">
+        <span>Options: <span class="key-cap">1</span> <span class="key-cap">2</span> <span class="key-cap">3</span>
+          <span class="key-cap">4</span></span>
+        <span><span class="key-cap">H</span> Decode Clue</span>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="results-screen" class="screen">
+      <div class="results-card">
+        <h1 class="results-header-glow">MISSION DEBRIEFING</h1>
+
+        <div class="results-score-wrapper">
+          <div class="results-score-circle">
+            <span class="hud-label">Final Evaluation</span>
+            <span class="score-num" id="results-score-num">82</span>
+            <span class="score-total">/ 100</span>
+          </div>
+        </div>
+
+        <div class="badge-unlock-container">
+          <!-- Interactive animated SVG badge -->
+          <svg class="badge-graphic-svg" viewBox="0 0 100 100" id="badge-svg">
+            <!-- Dynamically populated badge details -->
+          </svg>
+
+          <h2 class="badge-title" id="results-badge-title">Galactic Scientist</h2>
+          <p class="badge-desc" id="results-badge-desc">
+            Phenomenal work! You have proven a mastery of exoplanet data and habitable conditions.
+            The cosmos is yours to discover.
+          </p>
+        </div>
+
+        <div>
+          <button id="restart-mission-btn" class="btn-primary">
+            Restart Mission
+          </button>
+        </div>
+      </div>
+
+      <div class="keyboard-legend">
+        <span><span class="key-cap">SPACEBAR</span> Restart Mission</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Global Space Footer -->
+  <footer class="system-footer">
+    <span>&copy; 2026 Exoplanet Explorer Challenge</span>
+    <span class="footer-dot">&bull;</span>
+    <span>Developed by VJ. Shaaswati</span>
+  </footer>
+
+  <!-- YouTube Hidden Player Container f-->
+  <div id="yt-player" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none;"></div>
+
+  <!-- Game Scripts -->
+  <script src="planets.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
